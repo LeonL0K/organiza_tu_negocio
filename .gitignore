@@ -1,0 +1,11 @@
+# Archivos compilados
+*.exe
+*.out
+*.o
+*.obj
+
+# Configuración de VS Code
+.vscode/
+
+# Datos generados (ajusta si tu proyecto guarda archivos de datos)
+data/
