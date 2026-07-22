@@ -7,5 +7,5 @@
 # Configuración de VS Code
 .vscode/
 
-# Datos generados (ajusta si tu proyecto guarda archivos de datos)
+# Datos generados (ajustar para el proyecto guarda archivos de datos)
 data/
