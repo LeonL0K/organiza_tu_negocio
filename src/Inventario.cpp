@@ -1,0 +1,166 @@
+#include "Inventario.h"
+#include<iostream>
+#include<fstream> //Para manejo de archivos
+#include<iomanip> //Para dar formato a la salida en tablas
+
+//Constructor: inicializa el ID y carga los datos automáticamente
+Inventario::Inventario() : siguienteId(1){
+    cargarDesdeArchivo(); //Al iniciar carga los datos guardados
+}
+
+//Configuración del negocio
+void Inventario::setNombreNegocio(const std::string& nombre){
+    nombreNegocio=nombre;
+}
+
+std::string Inventario::getNombreNegocio() const{
+    return nombreNegocio;
+}
+
+//Gestión de productos
+void Inventario::agregarProducto(const std::string& nombre, double precio, int stock)
+{
+    //Crear un nuevo producto con el id actual y luego incrementarlo
+    Producto nuevoProducto(siguienteId, nombre, precio, stock);
+    productos.push_back(nuevoProducto);
+    siguienteId++;
+    std::cout << "Producto agregado con ID " << nuevoProducto.getId() << std::endl;
+}
+
+bool Inventario::eliminarProducto(int id) {
+    for (auto it = productos.begin(); it != productos.end(); ++it) {
+        if (it->getId() == id) {
+            productos.erase(it);
+            std::cout << "Producto eliminado correctamente." << std::endl;
+            return true;
+        }
+    }
+    std::cout << "No se encontro un producto con ID " << id << std::endl;
+    return false;
+}
+
+Producto* Inventario::buscarProductoPorId(int id) 
+{
+    for (auto &producto : productos) {
+        if (producto.getId() == id) {
+            return &producto;  // Devuelve la dirección de memoria del producto
+        }
+    }
+    return nullptr;  // Significa que no se encontró
+}
+
+void Inventario::buscarProductoPorNombre(const std::string& nombre) const 
+{
+    bool encontrado = false;
+    std::cout << "\n--- Resultados de busqueda para '" << nombre << "' ---" << std::endl;
+    for (const auto& producto : productos) {
+        // Buscar coincidencia parcial (sin distinguir mayúsculas/minúsculas)
+        std::string nombreProducto = producto.getNombre();
+        if (nombreProducto.find(nombre) != std::string::npos) {
+            std::cout << "ID: " << producto.getId() 
+                      << " | Nombre: " << producto.getNombre()
+                      << " | Precio: $" << std::fixed << std::setprecision(2) << producto.getPrecio()
+                      << " | Stock: " << producto.getStock() << std::endl;
+            encontrado = true;
+        }
+    }
+    if (!encontrado) {
+        std::cout << "No se encontraron productos con ese nombre." << std::endl;
+    }
+}
+
+void Inventario::listarProductos() const {
+    if (productos.empty()) {
+        std::cout << "El inventario esta vacio." << std::endl;
+        return;
+    }
+    std::cout << "\n--- LISTA DE PRODUCTOS ---" << std::endl;
+    std::cout << std::left << std::setw(6) << "ID" 
+              << std::setw(25) << "Nombre"
+              << std::setw(12) << "Precio"
+              << std::setw(10) << "Stock" << std::endl;
+    std::cout << "----------------------------------------" << std::endl;
+    for (const auto& producto : productos) {
+        std::cout << std::left << std::setw(6) << producto.getId()
+                  << std::setw(25) << producto.getNombre()
+                  << "$" << std::setw(11) << std::fixed << std::setprecision(2) << producto.getPrecio()
+                  << std::setw(10) << producto.getStock() << std::endl;
+    }
+}
+
+//Ventas (restar stock)
+bool Inventario::realizarVenta(int id, int cantidad) {
+    Producto* producto = buscarProductoPorId(id);
+    if (producto == nullptr) {
+        std::cout << "Producto no encontrado." << std::endl;
+        return false;
+    }
+    if (producto->restarStock(cantidad)) {
+        std::cout << "Venta realizada. Total: $" 
+                  << std::fixed << std::setprecision(2) << producto->getPrecio() * cantidad << std::endl;
+        return true;
+    } else {
+        std::cout << "Stock insuficiente. Disponible: " << producto->getStock() << std::endl;
+        return false;
+    }
+}
+
+//Persistencia en Archivos
+void Inventario::guardarEnArchivo() const {
+    std::ofstream archivo("data/inventario.txt");
+    if (!archivo) {
+        std::cout << "Error al abrir el archivo para guardar." << std::endl;
+        return;
+    }
+    // Guardar el nombre del negocio y el siguiente ID
+    archivo << nombreNegocio << std::endl;
+    archivo << siguienteId << std::endl;
+
+    // Guardar cada producto
+    for (const auto& producto : productos) {
+        archivo << producto.getId() << "|"
+                << producto.getNombre() << "|"
+                << producto.getPrecio() << "|"
+                << producto.getStock() << std::endl;
+    }
+    archivo.close();
+    std::cout << "Datos guardados correctamente." << std::endl;
+}
+
+void Inventario::cargarDesdeArchivo() {
+    std::ifstream archivo("data/inventario.txt");
+    if (!archivo) {
+        // No existe el archivo, es la primera ejecución
+        std::cout << "No se encontraron datos previos. Iniciando inventario nuevo." << std::endl;
+        return;
+    }
+
+    // Leer el nombre del negocio
+    std::getline(archivo, nombreNegocio);
+    
+    // Leer el siguiente ID
+    archivo >> siguienteId;
+    archivo.ignore(); // Ignorar el salto de línea
+
+    // Leer productos (formato: ID|Nombre|Precio|Stock)
+    int id, stock;
+    double precio;
+    std::string nombre;
+    char separador; // Para leer el '|'
+
+    while (archivo >> id >> separador) {
+        std::getline(archivo, nombre, '|');
+        archivo >> precio >> separador >> stock;
+        archivo.ignore(); // Ignorar el salto de línea
+
+        Producto producto(id, nombre, precio, stock);
+        productos.push_back(producto);
+    }
+    archivo.close();
+    std::cout << "Datos cargados correctamente. (" << productos.size() << " productos)" << std::endl;
+}
+
+// --- Métodos auxiliares ---
+int Inventario::getCantidadProductos() const {
+    return productos.size();
+}
