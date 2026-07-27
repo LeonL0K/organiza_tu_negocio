@@ -4,7 +4,7 @@
 #include<string>
 #include"Producto.h"
 
-class inventario 
+class Inventario 
 {
     private:
     std::vector<Producto> productos; //Lista dinámica de productos
