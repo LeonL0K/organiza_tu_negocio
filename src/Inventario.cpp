@@ -2,6 +2,7 @@
 #include<iostream>
 #include<fstream> //Para manejo de archivos
 #include<iomanip> //Para dar formato a la salida en tablas
+#include<limits>
 
 //Constructor: inicializa el ID y carga los datos automáticamente
 Inventario::Inventario() : siguienteId(1){
@@ -79,7 +80,7 @@ void Inventario::listarProductos() const {
               << std::setw(25) << "Nombre"
               << std::setw(12) << "Precio"
               << std::setw(10) << "Stock" << std::endl;
-    std::cout << "----------------------------------------" << std::endl;
+    std::cout << "-----------------------------------------------------------" << std::endl;
     for (const auto& producto : productos) {
         std::cout << std::left << std::setw(6) << producto.getId()
                   << std::setw(25) << producto.getNombre()
@@ -158,6 +159,48 @@ void Inventario::cargarDesdeArchivo() {
     }
     archivo.close();
     std::cout << "Datos cargados correctamente. (" << productos.size() << " productos)" << std::endl;
+}
+
+void Inventario::editarProducto(int id) {
+    Producto* producto = buscarProductoPorId(id);
+    if (producto == nullptr) {
+        std::cout << "No se encontró un producto con ID " << id << std::endl;
+        return;
+    }
+
+    std::cout << "\n--- Editando producto: " << producto->getNombre() << " (ID: " << id << ") ---" << std::endl;
+    
+    std::string nuevoNombre;
+    double nuevoPrecio;
+    int nuevoStock;
+
+    // 1. Editar nombre
+    std::cout << "Nuevo nombre (actual: " << producto->getNombre() << "): ";
+    std::getline(std::cin, nuevoNombre);
+    if (!nuevoNombre.empty()) {
+        producto->setNombre(nuevoNombre);
+    }
+
+    // 2. Editar precio
+    std::cout << "Nuevo precio (actual: $" << producto->getPrecio() << "): ";
+    std::cin >> nuevoPrecio;
+    if (nuevoPrecio >= 0) {
+        producto->setPrecio(nuevoPrecio);
+    } else {
+        std::cout << "Precio no válido, manteniendo el actual." << std::endl;
+    }
+
+    // 3. Editar stock
+    std::cout << "Nuevo stock (actual: " << producto->getStock() << "): ";
+    std::cin >> nuevoStock;
+    if (nuevoStock >= 0) {
+        producto->setStock(nuevoStock);
+    } else {
+        std::cout << "Stock no válido, manteniendo el actual." << std::endl;
+    }
+
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::cout << "Producto actualizado correctamente." << std::endl;
 }
 
 // --- Métodos auxiliares ---

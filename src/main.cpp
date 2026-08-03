@@ -94,7 +94,8 @@ void gestionarProductos(Inventario& inv) {
         cout << "\n\tGESTION DE PRODUCTOS" << endl;
         cout << "1. Agregar producto" << endl;
         cout << "2. Eliminar producto por ID" << endl;
-        cout << "3. Volver al menu principal" << endl;
+        cout << "3. Editar producto por ID" << endl;
+        cout << "4. Volver al menu principal" << endl;
         cout << "Elige: ";
         cin >> subOpcion;
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -122,7 +123,15 @@ void gestionarProductos(Inventario& inv) {
                 inv.eliminarProducto(id);
                 break;
             }
-            case 3:
+            case 3: { //NUEVO: editar
+                int id;
+                cout << "ID del producto a editar: ";
+                cin >> id;
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                inv.editarProducto(id);
+                break;
+            }
+            case 4:
                 cout << "Volviendo al menu principal..." << endl;
                 break;
             default:

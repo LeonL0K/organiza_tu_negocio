@@ -22,6 +22,7 @@ class Inventario
     //Métodos de gestión de productos
     void agregarProducto(const std::string& nombre, double precio, int stock);
     bool eliminarProducto(int id);
+    void editarProducto(int id);
     Producto* buscarProductoPorId(int id); //Devuelve puntero, y si no existe devuelve nulltpr
     void buscarProductoPorNombre(const std::string& nombre) const; //Muestra resultado
     void listarProductos() const;
