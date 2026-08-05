@@ -21,6 +21,7 @@ int main() {
         configurarNegocio(inventario);
     } else {
         cout << "\nBienvenido a " << inventario.getNombreNegocio() << "!" << endl;
+        inventario.mostrarProductosConStockBajo();
     }
 
     do {
@@ -55,6 +56,9 @@ int main() {
                 inventario.guardarEnArchivo();
                 break;
             case 6:
+                inventario.mostrarProductosConStockBajo();
+                break;
+            case 7:
                 cout << "Saliendo del sistema. ¡Hasta luego!" << endl;
                 inventario.guardarEnArchivo(); // Guardar antes de salir
                 break;
@@ -76,7 +80,8 @@ void mostrarMenu() {
     cout << "3. Ver todos los productos" << endl;
     cout << "4. Buscar producto por nombre" << endl;
     cout << "5. Guardar datos manualmente" << endl;
-    cout << "6. Salir" << endl;
+    cout << "6. Ver productos con stock bajo" << endl;
+    cout << "7. Salir" << endl;
 }
 
 void configurarNegocio(Inventario& inv) {

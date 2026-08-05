@@ -10,6 +10,7 @@ class Inventario
     std::vector<Producto> productos; //Lista dinámica de productos
     int siguienteId; //Para asignar IDs automáticos
     std::string nombreNegocio; //Nombre del negocio (configuración)
+    static constexpr int STOCK_MINIMO=6; //unmbral para considerar bajo stock
 
     public:
     //Constructor
@@ -26,6 +27,7 @@ class Inventario
     Producto* buscarProductoPorId(int id); //Devuelve puntero, y si no existe devuelve nulltpr
     void buscarProductoPorNombre(const std::string& nombre) const; //Muestra resultado
     void listarProductos() const;
+    void mostrarProductosConStockBajo() const;  // Muestra alertas de stock bajo
 
     //Método para vender (restar stock)
     bool realizarVenta(int id, int cantidad);

@@ -87,6 +87,10 @@ void Inventario::listarProductos() const {
                   << "$" << std::setw(11) << std::fixed << std::setprecision(2) << producto.getPrecio()
                   << std::setw(10) << producto.getStock() << std::endl;
     }
+     std::cout << "----------------------------------------" << std::endl;
+    
+    // Aquí llamamos a la función de alertas
+    mostrarProductosConStockBajo();
 }
 
 //Ventas (restar stock)
@@ -201,6 +205,32 @@ void Inventario::editarProducto(int id) {
 
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cout << "Producto actualizado correctamente." << std::endl;
+}
+
+void Inventario::mostrarProductosConStockBajo() const {
+    bool hayStockBajo = false;
+    std::cout << "\n--- ALERTAS DE STOCK BAJO ---" << std::endl;
+    
+    for (const auto& producto : productos) {
+        // Caso 1: Stock bajo pero mayor que 0
+        if (producto.getStock() < STOCK_MINIMO && producto.getStock() > 0) {
+            std::cout << "Producto: " << producto.getNombre()
+                      << " (ID: " << producto.getId() << ")"
+                      << " - Stock actual: " << producto.getStock() 
+                      << " (Mínimo recomendado: " << STOCK_MINIMO << ")" << std::endl;
+            hayStockBajo = true;
+        } 
+        // Caso 2: Stock agotado (0)
+        else if (producto.getStock() == 0) {
+            std::cout << "AGOTADO: " << producto.getNombre()
+                      << " (ID: " << producto.getId() << ")" << std::endl;
+            hayStockBajo = true;
+        }
+    }
+    
+    if (!hayStockBajo) {
+        std::cout << "Todos los productos tienen stock suficiente." << std::endl;
+    }
 }
 
 // --- Métodos auxiliares ---
