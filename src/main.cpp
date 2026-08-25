@@ -2,6 +2,7 @@
 #include <limits>
 #include <string>
 #include "Inventario.h"
+#include "Colores.h"
 
 using namespace std;
 

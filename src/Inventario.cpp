@@ -1,4 +1,5 @@
 #include "Inventario.h"
+#include "Colores.h"
 #include<iostream>
 #include<fstream> //Para manejo de archivos
 #include<iomanip> //Para dar formato a la salida en tablas
@@ -25,18 +26,18 @@ void Inventario::agregarProducto(const std::string& nombre, double precio, int s
     Producto nuevoProducto(siguienteId, nombre, precio, stock);
     productos.push_back(nuevoProducto);
     siguienteId++;
-    std::cout << "Producto agregado con ID " << nuevoProducto.getId() << std::endl;
+    std::cout << VERDE << "Producto agregado con ID " << nuevoProducto.getId() << RESET << std::endl;
 }
 
 bool Inventario::eliminarProducto(int id) {
     for (auto it = productos.begin(); it != productos.end(); ++it) {
         if (it->getId() == id) {
             productos.erase(it);
-            std::cout << "Producto eliminado correctamente." << std::endl;
+            std::cout << VERDE << "Producto eliminado correctamente." << RESET << std::endl;
             return true;
         }
     }
-    std::cout << "No se encontro un producto con ID " << id << std::endl;
+    std::cout << ROJO << "No se encontro un producto con el ID " << id << RESET << std::endl;
     return false;
 }
 
@@ -97,15 +98,15 @@ void Inventario::listarProductos() const {
 bool Inventario::realizarVenta(int id, int cantidad) {
     Producto* producto = buscarProductoPorId(id);
     if (producto == nullptr) {
-        std::cout << "Producto no encontrado." << std::endl;
+        std::cout << ROJO << "Producto no encontrado." << RESET << std::endl;
         return false;
     }
     if (producto->restarStock(cantidad)) {
-        std::cout << "Venta realizada. Total: $" 
-                  << std::fixed << std::setprecision(2) << producto->getPrecio() * cantidad << std::endl;
+        std::cout << VERDE << "Venta realizada. Total: $" 
+                  << std::fixed << std::setprecision(2) << producto->getPrecio() * cantidad << RESET << std::endl;
         return true;
     } else {
-        std::cout << "Stock insuficiente. Disponible: " << producto->getStock() << std::endl;
+        std::cout << ROJO << "Stock insuficiente. Disponible: " << producto->getStock() << RESET << std::endl;
         return false;
     }
 }
@@ -114,7 +115,7 @@ bool Inventario::realizarVenta(int id, int cantidad) {
 void Inventario::guardarEnArchivo() const {
     std::ofstream archivo("data/inventario.txt");
     if (!archivo) {
-        std::cout << "Error al abrir el archivo para guardar." << std::endl;
+        std::cout << ROJO << "Error al abrir el archivo para guardar." << RESET << std::endl;
         return;
     }
     // Guardar el nombre del negocio y el siguiente ID
@@ -136,7 +137,7 @@ void Inventario::cargarDesdeArchivo() {
     std::ifstream archivo("data/inventario.txt");
     if (!archivo) {
         // No existe el archivo, es la primera ejecución
-        std::cout << "No se encontraron datos previos. Iniciando inventario nuevo." << std::endl;
+        std::cout << AMARILLO << "No se encontraron datos previos. Iniciando inventario nuevo." << RESET<< std::endl;
         return;
     }
 
@@ -162,17 +163,17 @@ void Inventario::cargarDesdeArchivo() {
         productos.push_back(producto);
     }
     archivo.close();
-    std::cout << "Datos cargados correctamente. (" << productos.size() << " productos)" << std::endl;
+    std::cout << VERDE << "Datos cargados correctamente. (" << productos.size() << " productos)" << RESET << std::endl;
 }
 
 void Inventario::editarProducto(int id) {
     Producto* producto = buscarProductoPorId(id);
     if (producto == nullptr) {
-        std::cout << "No se encontró un producto con ID " << id << std::endl;
+        std::cout << ROJO << "No se encontró un producto con ID " << id << RESET <<   std::endl;
         return;
     }
 
-    std::cout << "\n--- Editando producto: " << producto->getNombre() << " (ID: " << id << ") ---" << std::endl;
+    std::cout << AMARILLO << "\n--- Editando producto: " << producto->getNombre() << " (ID: " << id << ") ---" << RESET << std::endl;
     
     std::string nuevoNombre;
     double nuevoPrecio;
@@ -200,7 +201,7 @@ void Inventario::editarProducto(int id) {
     if (nuevoStock >= 0) {
         producto->setStock(nuevoStock);
     } else {
-        std::cout << "Stock no válido, manteniendo el actual." << std::endl;
+        std::cout << "Stock no valido, manteniendo el actual." << std::endl;
     }
 
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -214,16 +215,16 @@ void Inventario::mostrarProductosConStockBajo() const {
     for (const auto& producto : productos) {
         // Caso 1: Stock bajo pero mayor que 0
         if (producto.getStock() < STOCK_MINIMO && producto.getStock() > 0) {
-            std::cout << "Producto: " << producto.getNombre()
+            std::cout << AMARILLO << "Producto: " << producto.getNombre()
                       << " (ID: " << producto.getId() << ")"
                       << " - Stock actual: " << producto.getStock() 
-                      << " (Mínimo recomendado: " << STOCK_MINIMO << ")" << std::endl;
+                      << " (Mínimo recomendado: " << STOCK_MINIMO << ")" << RESET << std::endl;
             hayStockBajo = true;
         } 
         // Caso 2: Stock agotado (0)
         else if (producto.getStock() == 0) {
-            std::cout << "AGOTADO: " << producto.getNombre()
-                      << " (ID: " << producto.getId() << ")" << std::endl;
+            std::cout << ROJO << "AGOTADO: " << producto.getNombre()
+                      << " (ID: " << producto.getId() << ")" << ROJO << std::endl;
             hayStockBajo = true;
         }
     }
