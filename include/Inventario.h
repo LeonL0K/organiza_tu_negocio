@@ -15,6 +15,8 @@ class Inventario
     public:
     //Constructor
     Inventario();
+    void ordenarProductosPorNombre();
+    void ordenarProductosPorPrecio();
 
     //Getters y Setters, básicos por el momento
     void setNombreNegocio(const std::string& nombre);

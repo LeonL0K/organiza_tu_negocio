@@ -4,6 +4,7 @@
 #include<fstream> //Para manejo de archivos
 #include<iomanip> //Para dar formato a la salida en tablas
 #include<limits>
+#include<algorithm>
 
 //Constructor: inicializa el ID y carga los datos automáticamente
 Inventario::Inventario() : siguienteId(1){
@@ -232,6 +233,32 @@ void Inventario::mostrarProductosConStockBajo() const {
     if (!hayStockBajo) {
         std::cout << "Todos los productos tienen stock suficiente." << std::endl;
     }
+}
+
+void Inventario::ordenarProductosPorNombre() {
+    if (productos.size() <= 1) {
+        std::cout << AMARILLO << "No hay suficientes productos para ordenar (necesitas al menos 2)." << RESET << std::endl;
+        return;
+    }
+
+    std::sort(productos.begin(), productos.end(), [](const Producto& a, const Producto& b) {
+        return a.getNombre() < b.getNombre();  // Orden alfabético A-Z
+    });
+
+    std::cout << VERDE << "Productos ordenados alfabéticamente (A-Z)." << RESET << std::endl;
+}
+
+void Inventario::ordenarProductosPorPrecio() {
+    if (productos.size() <= 1) {
+        std::cout << AMARILLO << "No hay suficientes productos para ordenar (necesitas al menos 2)." << RESET << std::endl;
+        return;
+    }
+
+    std::sort(productos.begin(), productos.end(), [](const Producto& a, const Producto& b) {
+        return a.getPrecio() < b.getPrecio();  // Orden de menor a mayor precio
+    });
+
+    std::cout << VERDE << "Productos ordenados por precio (menor a mayor)." << RESET << std::endl;
 }
 
 // --- Métodos auxiliares ---

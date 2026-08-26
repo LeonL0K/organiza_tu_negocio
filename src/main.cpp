@@ -59,17 +59,42 @@ int main() {
             case 6:
                 inventario.mostrarProductosConStockBajo();
                 break;
-            case 7:
+            case 7: { // Ordenar productos
+    int subOpcion;
+    cout << "\n\tORDENAR PRODUCTOS" << endl;
+    cout << "1. Ordenar alfabéticamente (A-Z)" << endl;
+    cout << "2. Ordenar por precio (menor a mayor)" << endl;
+    cout << "3. Volver al menu principal" << endl;
+    cout << "Elige: ";
+    cin >> subOpcion;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    switch (subOpcion) {
+        case 1:
+            inventario.ordenarProductosPorNombre();
+            break;
+        case 2:
+            inventario.ordenarProductosPorPrecio();
+            break;
+        case 3:
+            cout << "Volviendo..." << endl;
+            break;
+        default:
+            cout << ROJO << "Opcion no valida." << RESET << endl;
+    }
+    break;
+}
+            case 8:
                 cout << "Saliendo del sistema. ¡Hasta luego!" << endl;
                 inventario.guardarEnArchivo(); // Guardar antes de salir
-                break;
+                return 0;
+
             default:
                 cout << "Opcion no valida. Intenta de nuevo." << endl;
         }
 
-    } while(opcion != 6);
+    } while(opcion != 8);
 
-    return 0;
 }
 
 //Funciones auxiliares
@@ -82,7 +107,8 @@ void mostrarMenu() {
     cout << "4. Buscar producto por nombre" << endl;
     cout << "5. Guardar datos manualmente" << endl;
     cout << "6. Ver productos con stock bajo" << endl;
-    cout << "7. Salir" << endl;
+    cout << "7. Ordenar productos" << endl;
+    cout << "8. Salir" <<endl;
 }
 
 void configurarNegocio(Inventario& inv) {
@@ -143,7 +169,7 @@ void gestionarProductos(Inventario& inv) {
             default:
                 cout << "Opcion no valida." << endl;
         }
-    } while (subOpcion != 3);
+    } while (subOpcion != 4);
 }
 
 void realizarVenta(Inventario& inv) {
