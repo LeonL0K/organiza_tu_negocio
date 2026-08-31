@@ -83,8 +83,11 @@ int main() {
             cout << ROJO << "Opcion no valida." << RESET << endl;
     }
     break;
-}
-            case 8:
+    }
+        case 8:
+    inventario.mostrarHistorialVentas();
+    break;
+        case 9:
                 cout << "Saliendo del sistema. ¡Hasta luego!" << endl;
                 inventario.guardarEnArchivo(); // Guardar antes de salir
                 return 0;
@@ -93,7 +96,7 @@ int main() {
                 cout << "Opcion no valida. Intenta de nuevo." << endl;
         }
 
-    } while(opcion != 8);
+    } while(opcion != 9);
 
 }
 
@@ -108,7 +111,8 @@ void mostrarMenu() {
     cout << "5. Guardar datos manualmente" << endl;
     cout << "6. Ver productos con stock bajo" << endl;
     cout << "7. Ordenar productos" << endl;
-    cout << "8. Salir" <<endl;
+    cout << "8. Ver historial de ventas"<<endl;
+    cout << "9. Salir" <<endl;
 }
 
 void configurarNegocio(Inventario& inv) {

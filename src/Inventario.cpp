@@ -5,10 +5,23 @@
 #include<iomanip> //Para dar formato a la salida en tablas
 #include<limits>
 #include<algorithm>
+#include<ctime>
+#include<sstream>
+
+// --- Función auxiliar para obtener fecha/hora actual como string ---
+std::string obtenerFechaHoraActual() {
+    std::time_t ahora = std::time(nullptr);
+    std::tm* tiempoLocal = std::localtime(&ahora);
+    
+    std::ostringstream oss;
+    oss << std::put_time(tiempoLocal, "%Y-%m-%d %H:%M:%S");
+    return oss.str();
+}
 
 //Constructor: inicializa el ID y carga los datos automáticamente
 Inventario::Inventario() : siguienteId(1){
     cargarDesdeArchivo(); //Al iniciar carga los datos guardados
+    cargarHistorialDesdeArchivo();
 }
 
 //Configuración del negocio
@@ -103,9 +116,16 @@ bool Inventario::realizarVenta(int id, int cantidad) {
         return false;
     }
     if (producto->restarStock(cantidad)) {
+        double total = producto->getPrecio() * cantidad;
         std::cout << VERDE << "Venta realizada. Total: $" 
                   << std::fixed << std::setprecision(2) << producto->getPrecio() * cantidad << RESET << std::endl;
-        return true;
+    
+//REGISTRAR EN EL HISTORIAL
+        std::string fechaHora = obtenerFechaHoraActual();
+        Venta nuevaVenta(fechaHora, producto->getNombre(), cantidad, total);
+        agregarVentaAlHistorial(nuevaVenta);
+
+                  return true;
     } else {
         std::cout << ROJO << "Stock insuficiente. Disponible: " << producto->getStock() << RESET << std::endl;
         return false;
@@ -259,6 +279,83 @@ void Inventario::ordenarProductosPorPrecio() {
     });
 
     std::cout << VERDE << "Productos ordenados por precio (menor a mayor)." << RESET << std::endl;
+}
+
+// --- Agregar venta al historial ---
+void Inventario::agregarVentaAlHistorial(const Venta& venta) {
+    historialVentas.push_back(venta);
+    guardarHistorialEnArchivo();  // Guardar automáticamente después de cada venta
+}
+
+// --- Guardar historial en archivo ---
+void Inventario::guardarHistorialEnArchivo() const {
+    std::ofstream archivo("data/ventas.txt");
+    if (!archivo) {
+        std::cout << ROJO << "Error al abrir el archivo de historial." << RESET << std::endl;
+        return;
+    }
+
+    for (const auto& venta : historialVentas) {
+        archivo << venta.getFechaHora() << "|"
+                << venta.getNombreProducto() << "|"
+                << venta.getCantidad() << "|"
+                << venta.getTotal() << std::endl;
+    }
+    archivo.close();
+}
+
+// --- Cargar historial desde archivo ---
+void Inventario::cargarHistorialDesdeArchivo() {
+    std::ifstream archivo("data/ventas.txt");
+    if (!archivo) {
+        // No existe el archivo, no hay historial previo
+        return;
+    }
+
+    std::string linea;
+    while (std::getline(archivo, linea)) {
+        std::istringstream ss(linea);
+        std::string fechaHora, nombre;
+        int cantidad;
+        double total;
+        
+        // Formato: fecha|nombre|cantidad|total
+        std::getline(ss, fechaHora, '|');
+        std::getline(ss, nombre, '|');
+        ss >> cantidad;
+        ss.ignore(); // Ignorar el '|'
+        ss >> total;
+
+        Venta venta(fechaHora, nombre, cantidad, total);
+        historialVentas.push_back(venta);
+    }
+    archivo.close();
+}
+
+// --- Mostrar historial de ventas ---
+void Inventario::mostrarHistorialVentas() const {
+    if (historialVentas.empty()) {
+        std::cout << AMARILLO << "No hay ventas registradas aun." << RESET << std::endl;
+        return;
+    }
+
+    std::cout << CIAN << "\n--- HISTORIAL DE VENTAS ---" << RESET << std::endl;
+    std::cout << std::left << std::setw(20) << "Fecha/Hora"
+              << std::setw(25) << "Producto"
+              << std::setw(10) << "Cantidad"
+              << std::setw(12) << "Total" << std::endl;
+    std::cout << "-----------------------------------------------------------" << std::endl;
+
+    double totalGeneral = 0;
+    for (const auto& venta : historialVentas) {
+        std::cout << std::left << std::setw(20) << venta.getFechaHora()
+                  << std::setw(25) << venta.getNombreProducto()
+                  << std::setw(10) << venta.getCantidad()
+                  << "$" << std::setw(11) << std::fixed << std::setprecision(2) << venta.getTotal() << std::endl;
+        totalGeneral += venta.getTotal();
+    }
+    std::cout << "-----------------------------------------------------------" << std::endl;
+    std::cout << VERDE << "Total general de ventas: $" << std::fixed << std::setprecision(2) << totalGeneral << RESET << std::endl;
 }
 
 // --- Métodos auxiliares ---
